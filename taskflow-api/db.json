@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "1",
+      "title": "Préparer l'entretien GAIA",
+      "description": "Réviser Angular et Flutter",
+      "status": "in-progress",
+      "priority": "high",
+      "createdAt": "2026-06-01"
+    }
+  ],
+  "users": [{ "id": "1", "email": "demo@taskflow.dev", "role": "admin" }]
+}
