@@ -1,5 +1,7 @@
-export type TaskStatus = 'pending' | 'in-progress' | 'done';
-export type TaskPriority = 'low' | 'medium' | 'high';
+import { TaskEnumPriority, TaskEnumStatus } from '../enum/enum';
+
+export type TaskStatus = TaskEnumStatus.PENDING | TaskEnumStatus.INPROGRESS | TaskEnumStatus.DONE;
+export type TaskPriority = TaskEnumPriority.LOW | TaskEnumPriority.MEDIUM | TaskEnumPriority.HIGH;
 
 export interface Task {
   id: string;

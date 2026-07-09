@@ -1,4 +1,6 @@
-export type UserRole = 'admin' | 'member';
+import { UserEnumRole } from '../enum/enum';
+
+export type UserRole = UserEnumRole.ADMIN | UserEnumRole.MEMBER;
 
 export interface User {
   id: string;

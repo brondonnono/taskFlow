@@ -1,4 +1,7 @@
-export type ProjectStatus = 'active' | 'archived' | 'completed';
+import { ProjectEnumStatus } from '../enum/enum';
+
+export type ProjectStatus =
+  ProjectEnumStatus.ACTIVE | ProjectEnumStatus.ARCHIVED | ProjectEnumStatus.COMPLETED;
 
 export interface Project {
   id: string;
