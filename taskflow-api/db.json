@@ -1,4 +1,13 @@
 {
+  "projects": [
+    {
+      "id": "1",
+      "name": "Taskflow",
+      "description": "Taskflow is a task management application built with Angular and Flutter.",
+      "status": "active",
+      "createdAt": "2026-06-01"
+    }
+  ],
   "tasks": [
     {
       "id": "1",
@@ -6,7 +15,17 @@
       "description": "Réviser Angular et Flutter",
       "status": "in-progress",
       "priority": "high",
+      "projectId": "1",
       "createdAt": "2026-06-01"
+    },
+    {
+      "id": "2",
+      "title": "Préparer la certification Angular Avance (Udemy)",
+      "description": "Réviser Angular RxJs, signal et autres...",
+      "status": "pending",
+      "priority": "high",
+      "projectId": "1",
+      "createdAt": "2026-06-02"
     }
   ],
   "users": [{ "id": "1", "email": "demo@taskflow.dev", "role": "admin" }]
