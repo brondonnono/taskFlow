@@ -14,4 +14,8 @@ export class ProjectListComponent {
   ngOnInit() {
     this.projectService.loadProjects();
   }
+
+  onDelete(id: string): void {
+    this.projectService.deleteProject(id);
+  }
 }
