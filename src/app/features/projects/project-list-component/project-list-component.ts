@@ -12,6 +12,6 @@ export class ProjectListComponent {
   projectService = inject(ProjectService);
 
   ngOnInit() {
-    console.log(this.projectService.projects);
+    this.projectService.loadProjects();
   }
 }
