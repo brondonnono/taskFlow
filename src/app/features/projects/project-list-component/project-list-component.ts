@@ -1,9 +1,17 @@
-import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { ProjectService } from '../../../core/services/project-service';
 
 @Component({
   selector: 'app-project-list-component',
-  imports: [],
+  imports: [CommonModule],
   templateUrl: './project-list-component.html',
   styleUrl: './project-list-component.scss',
 })
-export class ProjectListComponent {}
+export class ProjectListComponent {
+  projectService = inject(ProjectService);
+
+  ngOnInit() {
+    console.log(this.projectService.projects);
+  }
+}
