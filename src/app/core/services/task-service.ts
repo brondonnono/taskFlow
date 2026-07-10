@@ -27,6 +27,6 @@ export class TaskService {
     this.selectedProjectId.set(projectId);
   }
   deleteTask(id: string): void {
-    this.tasksSignal.update((current) => current.filter((t) => t.projectId !== id));
+    this.tasksSignal.update((current) => current.filter((t) => t.id !== id));
   }
 }
