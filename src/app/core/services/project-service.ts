@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Project } from '../models/project.model';
+import { CreateProjectPayload, Project } from '../models/project.model';
 import { HttpClient } from '@angular/common/http';
 import { catchError, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -34,11 +34,25 @@ export class ProjectService {
       .subscribe();
   }
 
-  addProject(project: Project) {
-    this.projectsSignal.update((current) => [...current, project]);
+  addProject(payload: CreateProjectPayload) {
+    return this.http
+      .post<Project>(this.apiUrl, payload)
+      .pipe(tap((newProject) => this.projectsSignal.update((current) => [...current, newProject])));
   }
 
-  deleteProject(id: string): void {
-    this.projectsSignal.update((current) => current.filter((p) => p.id !== id));
+  updateProject(id: string, payload: Partial<Project>) {
+    return this.http
+      .patch<Project>(`${this.apiUrl}/${id}`, payload)
+      .pipe(
+        tap((updated) =>
+          this.projectsSignal.update((current) => current.map((p) => (p.id === id ? updated : p))),
+        ),
+      );
+  }
+
+  deleteProject(id: string) {
+    return this.http
+      .delete(`${this.apiUrl}/${id}`)
+      .pipe(tap(() => this.projectsSignal.update((current) => current.filter((t) => t.id !== id))));
   }
 }
