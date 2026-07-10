@@ -17,7 +17,10 @@
       @for (project of projectService.projects(); track project.id) {
         <div>
           <h3>{{ project.name }}</h3>
-          <p>{{ project.description }}</p>
+          <p>
+            {{ project.description }}
+          </p>
+          <h5 class="badge">{{ project.status }}</h5>
         </div>
         <div>
           <button (click)="onDelete(project.id)">Delete</button>
