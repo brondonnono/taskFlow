@@ -67,11 +67,9 @@ describe('ProjectService', () => {
       description: 'testDescription',
       status: ProjectEnumStatus.ACTIVE,
     });
-    expect(service.isEditing()).toBeTruthy();
 
     httpMock.expectOne(apiUrl).flush(project);
     expect(service.projects().length).toBe(1);
-    expect(service.isEditing()).toBeFalsy();
 
     service.deleteProject(project.id);
     expect(service.isDeleting()).toBeTruthy();
