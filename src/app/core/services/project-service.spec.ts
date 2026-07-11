@@ -1,12 +1,17 @@
+import { CreateProjectPayload } from './../models/project.model';
 import { TestBed } from '@angular/core/testing';
 import { ProjectService } from './project-service';
 
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { environment } from '../../../environments/environment';
+import { Project } from '../models/project.model';
+import { ProjectEnumStatus } from '../enum/enum';
 
 describe('ProjectService', () => {
   let service: ProjectService;
   let httpMock: HttpTestingController;
+  const apiUrl = `${environment.apiUrl}/projects`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -24,24 +29,111 @@ describe('ProjectService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should get tasks', () => {
-    const fakeTasks = [
+  it('should get projects', () => {
+    const projects: Project[] = [
       {
         id: '1',
-        projectId: 'p1',
-        description: 'Task 1',
-        status: 'pending',
-        priority: 'low',
+        name: 'test',
+        description: 'testDescription',
+        status: ProjectEnumStatus.ACTIVE,
         createdAt: new Date().toISOString(),
       },
     ];
 
     service.loadProjects();
 
-    const req = httpMock.expectOne('/api/tasks');
+    const req = httpMock.expectOne(apiUrl);
 
     expect(req.request.method).toBe('GET');
 
-    req.flush(fakeTasks);
+    req.flush(projects);
+
+    expect(service.projects()).toEqual(projects);
+  });
+
+  it('should delete project', () => {
+    const project: Project = {
+      id: '1',
+      name: 'test',
+      description: 'testDescription',
+      status: ProjectEnumStatus.ACTIVE,
+      createdAt: new Date().toISOString(),
+    };
+
+    service.addProject({
+      name: 'test',
+      description: 'testDescription',
+      status: ProjectEnumStatus.ACTIVE,
+    });
+
+    httpMock.expectOne(apiUrl).flush(project);
+    expect(service.projects().length).toBe(1);
+
+    service.deleteProject(project.id);
+
+    const req = httpMock.expectOne(`${apiUrl}/1`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({});
+
+    expect(service.projects().length).toBe(0);
+  });
+
+  it('should create project', () => {
+    const project: Project = {
+      id: '1',
+      name: 'test',
+      description: 'testDescription',
+      status: ProjectEnumStatus.ACTIVE,
+      createdAt: new Date().toISOString(),
+    };
+
+    const projectPayload: CreateProjectPayload = {
+      name: 'test',
+      description: 'testDescription',
+      status: ProjectEnumStatus.ACTIVE,
+    };
+
+    service.addProject(projectPayload);
+
+    const req = httpMock.expectOne(apiUrl);
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(projectPayload);
+
+    req.flush(project);
+    expect(service.projects()).toEqual([project]);
+  });
+
+  it('should update project', () => {
+    const project: Project = {
+      id: '1',
+      name: 'test',
+      description: 'testDescription',
+      status: ProjectEnumStatus.ACTIVE,
+      createdAt: new Date().toISOString(),
+    };
+
+    service.addProject({
+      name: project.name,
+      description: project.description,
+      status: project.status,
+    });
+
+    httpMock.expectOne(apiUrl).flush(project);
+
+    const updatedProject = {
+      ...project,
+      status: ProjectEnumStatus.COMPLETED,
+    };
+
+    service.updateProject(project.id, updatedProject);
+
+    const req = httpMock.expectOne(`${apiUrl}/1`);
+
+    expect(req.request.method).toBe('PATCH');
+
+    req.flush(updatedProject);
+
+    expect(service.projects()[0].status).toBe(ProjectEnumStatus.COMPLETED);
   });
 });
