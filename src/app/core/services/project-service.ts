@@ -13,8 +13,10 @@ export class ProjectService {
 
   private _isLoading = signal(false);
   private _isEditing = signal(false);
+  private _isDeleting = signal(false);
   isLoading = this._isLoading.asReadonly();
   isEditing = this._isEditing.asReadonly();
+  isDeleting = this._isDeleting.asReadonly();
 
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/projects`;
@@ -71,9 +73,19 @@ export class ProjectService {
   }
 
   deleteProject(id: string) {
+    this._isDeleting.set(true);
     return this.http
       .delete(`${this.apiUrl}/${id}`)
-      .pipe(tap(() => this.projectsSignal.update((current) => current.filter((t) => t.id !== id))))
+      .pipe(
+        tap(() => {
+          this.projectsSignal.update((current) => current.filter((t) => t.id !== id));
+          this._isDeleting.set(false);
+        }),
+        catchError((err) => {
+          this._isDeleting.set(false);
+          return of();
+        }),
+      )
       .subscribe();
   }
 }
