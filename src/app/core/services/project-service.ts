@@ -37,7 +37,8 @@ export class ProjectService {
   addProject(payload: CreateProjectPayload) {
     return this.http
       .post<Project>(this.apiUrl, payload)
-      .pipe(tap((newProject) => this.projectsSignal.update((current) => [...current, newProject])));
+      .pipe(tap((newProject) => this.projectsSignal.update((current) => [...current, newProject])))
+      .subscribe();
   }
 
   updateProject(id: string, payload: Partial<Project>) {
@@ -47,12 +48,14 @@ export class ProjectService {
         tap((updated) =>
           this.projectsSignal.update((current) => current.map((p) => (p.id === id ? updated : p))),
         ),
-      );
+      )
+      .subscribe();
   }
 
   deleteProject(id: string) {
     return this.http
       .delete(`${this.apiUrl}/${id}`)
-      .pipe(tap(() => this.projectsSignal.update((current) => current.filter((t) => t.id !== id))));
+      .pipe(tap(() => this.projectsSignal.update((current) => current.filter((t) => t.id !== id))))
+      .subscribe();
   }
 }
