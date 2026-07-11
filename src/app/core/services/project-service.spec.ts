@@ -67,17 +67,21 @@ describe('ProjectService', () => {
       description: 'testDescription',
       status: ProjectEnumStatus.ACTIVE,
     });
+    expect(service.isEditing()).toBeTruthy();
 
     httpMock.expectOne(apiUrl).flush(project);
     expect(service.projects().length).toBe(1);
+    expect(service.isEditing()).toBeFalsy();
 
     service.deleteProject(project.id);
+    expect(service.isDeleting()).toBeTruthy();
 
     const req = httpMock.expectOne(`${apiUrl}/1`);
     expect(req.request.method).toBe('DELETE');
     req.flush({});
 
     expect(service.projects().length).toBe(0);
+    expect(service.isDeleting()).toBeFalsy();
   });
 
   it('should create project', () => {
@@ -102,8 +106,8 @@ describe('ProjectService', () => {
 
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(projectPayload);
-
     req.flush(project);
+
     expect(service.projects()).toEqual([project]);
     expect(service.isEditing()).toBeFalsy();
   });
