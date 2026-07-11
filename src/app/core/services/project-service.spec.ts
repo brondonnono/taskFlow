@@ -41,6 +41,7 @@ describe('ProjectService', () => {
     ];
 
     service.loadProjects();
+    expect(service.isLoading()).toBeTruthy();
 
     const req = httpMock.expectOne(apiUrl);
 
@@ -49,6 +50,7 @@ describe('ProjectService', () => {
     req.flush(projects);
 
     expect(service.projects()).toEqual(projects);
+    expect(service.isLoading()).toBeFalsy();
   });
 
   it('should delete project', () => {
@@ -94,6 +96,7 @@ describe('ProjectService', () => {
     };
 
     service.addProject(projectPayload);
+    expect(service.isEditing()).toBeTruthy();
 
     const req = httpMock.expectOne(apiUrl);
 
@@ -102,6 +105,7 @@ describe('ProjectService', () => {
 
     req.flush(project);
     expect(service.projects()).toEqual([project]);
+    expect(service.isEditing()).toBeFalsy();
   });
 
   it('should update project', () => {
@@ -127,6 +131,7 @@ describe('ProjectService', () => {
     };
 
     service.updateProject(project.id, updatedProject);
+    expect(service.isEditing()).toBeTruthy();
 
     const req = httpMock.expectOne(`${apiUrl}/1`);
 
@@ -135,5 +140,7 @@ describe('ProjectService', () => {
     req.flush(updatedProject);
 
     expect(service.projects()[0].status).toBe(ProjectEnumStatus.COMPLETED);
+
+    expect(service.isEditing()).toBeFalsy();
   });
 });

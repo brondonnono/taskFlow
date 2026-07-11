@@ -12,7 +12,9 @@ export class ProjectService {
   projects = this.projectsSignal.asReadonly();
 
   private _isLoading = signal(false);
+  private _isEditing = signal(false);
   isLoading = this._isLoading.asReadonly();
+  isEditing = this._isEditing.asReadonly();
 
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/projects`;
@@ -35,19 +37,35 @@ export class ProjectService {
   }
 
   addProject(payload: CreateProjectPayload) {
+    this._isEditing.set(true);
     return this.http
       .post<Project>(this.apiUrl, payload)
-      .pipe(tap((newProject) => this.projectsSignal.update((current) => [...current, newProject])))
+      .pipe(
+        tap((newProject) => {
+          this.projectsSignal.update((current) => [...current, newProject]);
+          this._isEditing.set(false);
+        }),
+        catchError((err) => {
+          this._isEditing.set(false);
+          return of({});
+        }),
+      )
       .subscribe();
   }
 
   updateProject(id: string, payload: Partial<Project>) {
+    this._isEditing.set(true);
     return this.http
       .patch<Project>(`${this.apiUrl}/${id}`, payload)
       .pipe(
-        tap((updated) =>
-          this.projectsSignal.update((current) => current.map((p) => (p.id === id ? updated : p))),
-        ),
+        tap((updated) => {
+          this.projectsSignal.update((current) => current.map((p) => (p.id === id ? updated : p)));
+          this._isEditing.set(false);
+        }),
+        catchError((err) => {
+          this._isEditing.set(false);
+          return of({});
+        }),
       )
       .subscribe();
   }
