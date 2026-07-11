@@ -48,7 +48,7 @@ export class TaskService {
       .pipe(
         tap((updatedTask) => {
           this.tasksSignal.update((current) =>
-            current.map((t) => (t.id === id ? { ...t, updatedTask } : t)),
+            current.map((t) => (t.id === id ? { ...t, ...updatedTask } : t)),
           );
           this._isEditing.set(false);
         }),
