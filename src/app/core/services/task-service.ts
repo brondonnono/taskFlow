@@ -24,6 +24,23 @@ export class TaskService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/tasks`;
 
+  loadTasks() {
+    this._isLoading.set(true);
+    this.http
+      .get<Task[]>(this.apiUrl)
+      .pipe(
+        tap((_tasks) => {
+          this.tasksSignal.set(_tasks);
+          this._isLoading.set(false);
+        }),
+        catchError((err) => {
+          this._isLoading.set(false);
+          return of([]);
+        }),
+      )
+      .subscribe();
+  }
+
   addTask(task: CreateTaskPayload) {
     this._isEditing.set(true);
     this.http
