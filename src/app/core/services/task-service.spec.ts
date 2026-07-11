@@ -1,15 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TaskService } from './task-service';
-import { Task } from '../models/task.model';
-import { TaskEnumStatus } from '../enum/enum';
+import { CreateTaskPayload, Task } from '../models/task.model';
+import { TaskEnumPriority, TaskEnumStatus } from '../enum/enum';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { environment } from '../../../environments/environment';
 
 describe('TaskService', () => {
   let service: TaskService;
+  let httpMock: HttpTestingController;
+  const apiUrl = `${environment.apiUrl}/tasks`;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(TaskService);
+    httpMock = TestBed.inject(HttpTestingController);
   });
 
   it('should be created', () => {
@@ -17,43 +25,71 @@ describe('TaskService', () => {
   });
 
   it('should add a task', () => {
-    const task = {
+    const task: Task = {
       id: '1',
+      title: 'task',
       projectId: 'p1',
       description: 'Test task',
-      status: 'pending',
-      priority: 'low',
+      status: TaskEnumStatus.PENDING,
+      priority: TaskEnumPriority.LOW,
       createdAt: new Date().toISOString(),
-    } as Task;
-    service.addTask(task);
-    expect(service.tasks()).toContain(task);
+    };
+
+    const taskPayload: CreateTaskPayload = {
+      title: task.title,
+      description: task.description,
+      status: task.status,
+      priority: task.priority,
+      projectId: task.projectId,
+    };
+
+    service.addTask(taskPayload);
+    expect(service.isEditing()).toBeTruthy();
+
+    const req = httpMock.expectOne(apiUrl);
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(taskPayload);
+    req.flush(task);
+
+    expect(service.tasks()).toEqual([task]);
+    expect(service.isEditing()).toBeFalsy();
   });
 
-  it('should update a task status', () => {
-    const task = {
+  it('should update a task', () => {
+    const task: Task = {
       id: '1',
+      title: 'task',
       projectId: 'p1',
       description: 'Test task',
-      status: 'pending',
-      priority: 'low',
+      status: TaskEnumStatus.PENDING,
+      priority: TaskEnumPriority.LOW,
       createdAt: new Date().toISOString(),
-    } as Task;
-    service.addTask(task);
-    service.updateTask(task.id, TaskEnumStatus.DONE);
-    expect(service.tasks()[0].status).toBe(TaskEnumStatus.DONE);
-  });
+    };
+    service.addTask({
+      title: task.title,
+      description: task.description,
+      status: task.status,
+      priority: task.priority,
+      projectId: task.projectId,
+    });
 
-  it('should delete a task', () => {
-    const task = {
-      id: '1',
-      projectId: 'p1',
-      description: 'Test task',
-      status: 'pending',
-      priority: 'low',
-      createdAt: new Date().toISOString(),
-    } as Task;
-    service.addTask(task);
-    service.deleteTask(task.id);
-    expect(service.tasks()[0]).toBeUndefined();
+    httpMock.expectOne(apiUrl).flush(task);
+
+    const updatedTask = {
+      ...task,
+      status: TaskEnumStatus.INPROGRESS,
+    };
+
+    service.updateTask(task.id, updatedTask);
+    expect(service.isEditing()).toBeTruthy();
+
+    const req = httpMock.expectOne(`${apiUrl}/1`);
+
+    expect(req.request.method).toBe('PUT');
+
+    req.flush(updatedTask);
+
+    expect(service.tasks()).toContainEqual(updatedTask);
   });
 });
